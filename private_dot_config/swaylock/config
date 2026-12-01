@@ -6,7 +6,8 @@
 #image=$HOME/Pictures/OPMcLaren_1_4k.jpg
 #image=$HOME/Pictures/OP6_Red_01_4k.jpg
 #image=$HOME/Pictures/OP6_01_4k.jpg
-image=$HOME/Pictures/background.png
+#image=$HOME/Pictures/background.png
+image=$HOME/Pictures/2023-02-07-amazonas-nexus-mission.jpg
 #scaling=stretch
 scaling=center
 #font=Iosevka

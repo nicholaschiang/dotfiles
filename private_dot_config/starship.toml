@@ -4,6 +4,9 @@
 # Do not insert a new line between shell prompts
 add_newline = false
 
+[dotnet]
+disabled = true
+
 [aws]
 symbol = " "
 

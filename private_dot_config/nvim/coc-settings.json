@@ -1,0 +1,28 @@
+{
+  "languageserver": {
+    "dart": {
+      "command": "dart",
+      "args": ["language-server", "--protocol=lsp"],
+      "filetypes": ["dart"],
+      "rootPatterns": ["pubspec.yaml"],
+      "initializationOptions": {
+        "onlyAnalyzeProjectsWithOpenFiles": true,
+        "suggestFromUnimportedLibraries": true,
+        "closingLabels": false,
+        "outline": false,
+        "flutterOutline": false
+      }
+    },
+    "typescript": {
+      "command": "tsc",
+      "args": ["--lsp", "--stdio"],
+      "filetypes": [
+        "typescript",
+        "typescriptreact",
+        "javascript",
+        "javascriptreact"
+      ],
+      "rootPatterns": ["tsconfig.json", "jsconfig.json", ".git/"]
+    }
+  }
+}

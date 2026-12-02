@@ -559,9 +559,6 @@ autocmd CursorHold * silent call CocActionAsync('highlight')
 " Symbol renaming.
 nmap <leader>rn <Plug>(coc-rename)
 
-" Store global Coc config in the ~/.vim directory
-let g:coc_config_home = '~/.vim'
-
 
 """"""""""""""""""""""""""""""
 " => Flutter auto-reload 

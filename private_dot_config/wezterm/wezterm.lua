@@ -62,8 +62,8 @@ config.hide_tab_bar_if_only_one_tab = true
 config.use_ime = false
 
 -- Make the initial window huge to avoid sway visual layout shift
-config.initial_rows = 50
-config.initial_cols = 250
+config.initial_rows = 100
+config.initial_cols = 500
 
 -- make username/project paths clickable. this implies paths like the following are for github.
 -- ( "nvim-treesitter/nvim-treesitter" | wbthomason/packer.nvim | wez/wezterm | "wez/wezterm.git" )

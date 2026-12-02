@@ -13,6 +13,18 @@
         "flutterOutline": false
       }
     },
+    "ty": {
+      "command": "uv",
+      "args": ["run", "--no-sync", "ty", "server"],
+      "filetypes": ["python"],
+      "rootPatterns": ["pyproject.toml", "ty.toml", ".git"]
+    },
+    "ruff": {
+      "command": "uv",
+      "args": ["run", "--no-sync", "ruff", "server"],
+      "filetypes": ["python"],
+      "rootPatterns": ["pyproject.toml", "ruff.toml", ".git"]
+    },
     "typescript": {
       "command": "tsc",
       "args": ["--lsp", "--stdio"],
@@ -22,7 +34,13 @@
         "javascript",
         "javascriptreact"
       ],
-      "rootPatterns": ["tsconfig.json", "jsconfig.json", ".git/"]
+      "rootPatterns": [
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "tsconfig.json",
+        "package.json",
+        ".git"
+      ]
     }
   }
 }

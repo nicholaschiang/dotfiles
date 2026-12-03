@@ -1,0 +1,13 @@
+[Default Applications]
+x-scheme-handler/slack=slack.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/ableton=ableton-live-12.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+text/html=firefox.desktop
+application/xhtml+xml=firefox.desktop
+text/xml=firefox.desktop
+application/pdf=firefox.desktop
+
+[Added Associations]
+x-scheme-handler/slack=slack.desktop;

@@ -376,6 +376,10 @@ exec_always systemctl --user restart sway-session.target
 exec_always gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita:dark'
 exec_always gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 
+# Xwayland HiDPI (needs xorg-xwayland-hidpi-xprop + wlroots0.20-hidpi-xprop)
+exec xprop -root -format _XWAYLAND_GLOBAL_OUTPUT_SCALE 32c -set _XWAYLAND_GLOBAL_OUTPUT_SCALE 2
+exec xrdb -merge ~/.Xresources
+
 # Include configs from 3 locations:
 #  - /usr/share/sway/config.d
 #  - /etc/sway/config.d

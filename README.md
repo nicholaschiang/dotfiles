@@ -643,6 +643,144 @@ I am used to [the Apple emoji set](https://github.com/samuelngs/apple-emoji-linu
 yay -S ttf-apple-emoji
 ```
 
+### HiDPI Xwayland
+
+Out of the box, X11 apps running under Xwayland (e.g. Ableton Live, anything with `[xwayland]` in its `sway` title) look blurry on my `eDP-1` panel (`scale 1.5`).
+I fix this with two patched AUR packages and a few lines of config.
+
+First, install `xprop` (sets the scale property on the X root window) and `xrdb` (loads `~/.Xresources`), which the `sway` config below calls:
+
+```
+sudo pacman -S --needed xorg-xprop xorg-xrdb
+```
+
+Then build and install the patched packages:
+
+```
+yay -S xorg-xwayland-hidpi-xprop wlroots0.20-hidpi-xprop
+```
+
+These replace (`conflicts`/`provides`) the stock `xorg-xwayland` and `wlroots0.20` packages.
+
+In `~/.config/sway/config` (managed by `chezmoi`):
+
+```
+# Xwayland HiDPI (needs xorg-xwayland-hidpi-xprop + wlroots0.20-hidpi-xprop)
+exec xprop -root -format _XWAYLAND_GLOBAL_OUTPUT_SCALE 32c -set _XWAYLAND_GLOBAL_OUTPUT_SCALE 2
+exec xrdb -merge ~/.Xresources
+```
+
+In `~/.Xresources` (**not** currently managed by `chezmoi`, so recreate it by hand):
+
+```
+Xft.dpi: 192
+Xcursor.size: 48
+```
+
+#### Why stock Xwayland is blurry
+
+X11 clients have no idea what Wayland scale an output uses.
+Stock Xwayland tells X clients each monitor's size in *logical* pixels.
+At scale 1.5, the X screen looks about 1.5× smaller than the real panel.
+Apps draw at that size and attach their buffers with `buffer_scale = 1`.
+`sway` then has to stretch each window up by 1.5 to fit, and upscaling a low-resolution image is what makes it blurry.
+
+#### How the patches fix it
+
+The patches make the X11 world run in "logical × 2" pixels:
+
+1. Xwayland tells X clients the screen is twice as big, so apps draw at twice the resolution.
+2. Xwayland tags every buffer it sends to `sway` as `buffer_scale = 2`.
+3. `sway`'s X window manager (in `wlroots`) halves every coordinate coming *from* X and doubles every coordinate going *to* X.
+
+So the X app renders a 2× buffer and `sway` knows it is a 2× buffer.
+Nothing gets upscaled.
+At my output scale of 1.5, `sway` *shrinks* the 2× buffer by 0.75 when compositing, which stays sharp (shrinking a higher-resolution image is fine; stretching a low-resolution one is what blurs).
+
+**`xorg-xwayland-hidpi-xprop`** applies `hidpi.patch`, a port of the never-merged Xwayland [MR !733](https://gitlab.freedesktop.org/xorg/xserver/-/merge_requests/733):
+
+| Change | Effect |
+|---|---|
+| New root window property `_XWAYLAND_GLOBAL_OUTPUT_SCALE` (`xwl_screen_init`, `xwl_property_callback`) | When something sets it (the `xprop` line above), Xwayland calls `xwl_screen_set_global_scale()`. |
+| `xwl_output_apply_changes()` multiplies RandR mode sizes and output x/y by the scale | `xrandr` and apps see a screen twice the logical size, so apps lay out and render at high resolution. |
+| `update_screen_size()` multiplies the root window size in rootless mode | The X root window matches the enlarged screen. |
+| `wl_surface_set_buffer_scale(surface, scale)` in `xwl_window_attach_buffer` and `xwl_present_flip` | **The core fix.** It tells `sway` the buffer is 2× dense, so `sway` shows a 2W×2H buffer as a W×H logical surface instead of a giant window. |
+| `xwl_scale_to()` divides damage regions and opaque regions | Those Wayland requests take surface-local (logical) coordinates, so the X pixel values are divided back down. |
+
+**`wlroots0.20-hidpi-xprop`** applies 4 patches. `sway` gets its Xwayland support from `wlroots`, so these change `sway`'s behaviour:
+
+- `0001-xwayland-support-HiDPI-scale.patch`: `wlroots`' X window manager (`xwayland/xwm.c`) talks X11 to Xwayland, so it has to translate between X pixels and `sway`'s logical units.
+  It reads `_XWAYLAND_GLOBAL_OUTPUT_SCALE` from the root window into `xwm->scale`.
+  It applies `unscale()` (divide, rounded) to incoming geometry (create notify, configure request, configure notify).
+  It applies `scale()` (multiply) to outgoing geometry (`wlr_xwayland_surface_configure`, `_NET_WORKAREA`).
+  Without this, `sway` would tile a window to e.g. 960×540 logical and the X app would get a 960×540 *X-pixel* window, half the size it should be.
+- `0002-Fix-configure_notify-event.patch`: the synthetic `ConfigureNotify` that `wlroots` sends the client still used the unscaled values.
+  This sends the scaled values, so the client and the X server agree on the window size.
+- `0003-Fix-size-hints-under-Xwayland-scaling.patch`: ICCCM min/max/base size hints are in X pixels.
+  This unscales them, so `sway`'s floating/size limits aren't off by 2×.
+- `0001-Revert-compositor-send-WL_SURFACE_ERROR_INVALID_SIZE.patch`: newer `wlroots` kills a client that submits a buffer whose size isn't divisible by its `buffer_scale`.
+  X windows can be any size (e.g. 1001 pixels wide), and Xwayland is one client for *all* X apps.
+  Without the revert, one odd-sized window at scale 2 would disconnect Xwayland and crash every X app.
+  The revert changes this to a debug log.
+
+**The config lines:**
+
+- The `xprop -root ... 2` line turns the whole thing on.
+  Both patched pieces watch this one property, so they switch scale together.
+  It has to be an integer, because `wl_surface.buffer_scale` only accepts integers.
+- `Xft.dpi: 192` (2 × 96) tells toolkits to draw fonts and UI at 2×.
+  Without it, apps would render sharp but tiny, because they'd fill the bigger screen at 1× sizing.
+- `Xcursor.size: 48` does the same for the cursor.
+
+#### Caveats
+
+- **Order matters.** The property must be set before X clients start, or they'll have read the old screen geometry. Apps that were already open won't resize until restarted.
+- **One scale for all monitors.** Mixed-DPI setups get the same factor everywhere.
+- **Unsetting doesn't work.** The `PropertyDelete` handler is commented out (double free), so deleting the property doesn't reset the scale to 1. Set it to `1` instead.
+- **Apps that ignore DPI** (no `Xft.dpi`/GDK/Qt scaling support) will be crisp but tiny.
+- **This is not upstream.** The AUR maintainers carry these patches forward by hand, so they can lag behind new `wlroots`/Xwayland releases.
+
+#### Fixing it next time
+
+If X11 apps are blurry (or tiny, or crashing) again, work through these in order:
+
+1. **Are the patched packages still installed?**
+   A `pacman -Syu` can replace them with the stock packages (or a `sway` update can require a newer `wlroots` major version).
+
+   ```
+   ❯ pacman -Q | grep -e hidpi -e xwayland -e wlroots
+   wlroots0.20-hidpi-xprop 0.20.2-1
+   xorg-xwayland-hidpi-xprop 24.1.13-1
+   ```
+
+   If you see plain `xorg-xwayland` or `wlroots0.20`, reinstall the patched ones: `yay -S xorg-xwayland-hidpi-xprop wlroots0.20-hidpi-xprop`.
+2. **Does the `wlroots` major version match `sway`?**
+   Check `pacman -Qi sway | grep Depends` for the `wlroots0.XX` it needs.
+   If `sway` moved to a new `wlroots` (e.g. `wlroots0.21`), install the matching `wlroots0.21-hidpi-xprop` from the AUR (check it exists first: `yay -Ss hidpi-xprop`) and update the comment in the `sway` config.
+   If no matching AUR package exists yet, either wait for it or hold `sway` back (`IgnorePkg = sway` in `/etc/pacman.conf`).
+3. **Is the property set?**
+
+   ```
+   ❯ xprop -root _XWAYLAND_GLOBAL_OUTPUT_SCALE
+   _XWAYLAND_GLOBAL_OUTPUT_SCALE(CARDINAL) = 2
+   ```
+
+   If it says `not found`, set it with the `xprop -root -format ... -set ... 2` command above, then restart the X apps.
+   If `xprop` or `xrdb` themselves are missing (`command not found`), the `sway` `exec` lines fail silently: run `sudo pacman -S --needed xorg-xprop xorg-xrdb`.
+4. **Is the X screen actually doubled?**
+   `xrandr | head -3` should report a screen about 2× the logical size `swaymsg -t get_outputs` shows (not the logical size itself).
+   If it's the logical size, the Xwayland patch isn't active (step 1).
+5. **Are the X resources loaded?**
+   `xrdb -query | grep -e dpi -e Xcursor` should show `Xft.dpi: 192` and `Xcursor.size: 48`.
+   If not, recreate `~/.Xresources` from above and run `xrdb -merge ~/.Xresources`.
+   If apps are sharp but tiny, this is usually the cause.
+6. **Is a specific app still blurry or tiny?**
+   It may use its own DPI setting (e.g. Ableton Live's zoom in Preferences, or `GDK_SCALE`/`QT_SCALE_FACTOR`).
+   Don't also set `GDK_SCALE=2` globally on top of this, or GTK X11 apps will be scaled twice.
+7. **Is the AUR build broken after an upstream release?**
+   The patches live in `~/.cache/yay/<pkg>/` and the AUR comments usually have a fix within days.
+   As a last resort, remove the `xprop` line and go back to stock packages: X apps will be blurry but usable.
+
 ### Fan Curves
 
 I configure fan curves on my laptop with [`asusctl`](https://asus-linux.org/):

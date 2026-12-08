@@ -83,7 +83,7 @@ Plug 'tpope/vim-fugitive'
 
 " Use Conquer of Completion for VSCode-like features
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
-Plug 'pappasam/coc-jedi', { 'do': 'yarn install --frozen-lockfile && yarn build', 'branch': 'main' }
+"Plug 'pappasam/coc-jedi', { 'do': 'yarn install --frozen-lockfile && yarn build', 'branch': 'main' }
 " :CocInstall coc-tsserver
 " :CocInstall coc-highlight
 " :CocInstall coc-jedi
@@ -112,6 +112,13 @@ autocmd BufNewFile,BufRead .env.* set filetype=sh
 
 " Use the `just` filetype for all Justfile files
 autocmd BufNewFile,BufRead Justfile set filetype=just
+
+" Use the `sql` filetype for all Drift files
+" https://drift.simonbinder.eu/sql_api/drift_files/
+autocmd BufNewFile,BufRead *.drift set filetype=sql
+
+" Use the `html` filetype for changelog.html instead of `changelog`
+autocmd BufNewFile,BufRead changelog.html set filetype=html
 
 " Set to auto read when a file is changed from the outside
 set autoread
@@ -451,7 +458,7 @@ let NERDTreeIgnore = ['\.pyc$']
 map <leader>ss :setlocal spell!<cr>
 
 " Turn on spellcheck automatically for these filetypes
-autocmd FileType rst,text,tex,md,markdown,gitcommit setlocal spell
+autocmd FileType rst,text,tex,md,markdown,gitcommit,typst setlocal spell
 
 " Shortcuts using <leader>
 map <leader>sn ]s
@@ -558,6 +565,10 @@ autocmd CursorHold * silent call CocActionAsync('highlight')
 
 " Symbol renaming.
 nmap <leader>rn <Plug>(coc-rename)
+
+" Press \1 to disable virtual text, \2 to enable it
+nmap <leader>1 :call coc#config('diagnostic.virtualText', v:false)<CR>
+nmap <leader>2 :call coc#config('diagnostic.virtualText', v:true)<CR>
 
 
 """"""""""""""""""""""""""""""

@@ -6,7 +6,6 @@ set -gx EDITOR nvim
 set -gx BROWSER firefox
 set -gx COLORTERM 24bit
 set -gx GRAB_HOME ~/repos
-set -gx OMAKASEBLUE_PATH "/home/$USER/.local/share/omakase-blue"
 set -gx XDG_SCREENSHOTS_DIR "$HOME/Pictures/Screenshots"
 set -gx CHROME_EXECUTABLE chromium
 set -gx GRAB_HOME "/home/$USER/repos"
@@ -26,7 +25,6 @@ fish_add_path $HOME/.local/flutter/bin
 fish_add_path $HOME/.cargo/bin
 fish_add_path $HOME/.poetry/bin
 fish_add_path $HOME/.pub-cache/bin
-fish_add_path $OMAKASEBLUE_PATH/bin
 fish_add_path /home/linuxbrew/.linuxbrew/bin
 fish_add_path /home/linuxbrew/.linuxbrew/sbin
 fish_add_path /usr/share/sway-contrib

@@ -25,6 +25,7 @@ fish_add_path $HOME/.local/bin
 fish_add_path $HOME/.local/flutter/bin
 fish_add_path $HOME/.cargo/bin
 fish_add_path $HOME/.poetry/bin
+fish_add_path $HOME/.pub-cache/bin
 fish_add_path $OMAKASEBLUE_PATH/bin
 fish_add_path /home/linuxbrew/.linuxbrew/bin
 fish_add_path /home/linuxbrew/.linuxbrew/sbin

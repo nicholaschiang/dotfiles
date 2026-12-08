@@ -39,6 +39,12 @@ Host schizo
     IdentityFile ~/.ssh/id_ed25519
     ForwardAgent yes
 
+Host sydney
+    HostName sydney.cs.byu.edu
+    User nhchiang
+    IdentityFile ~/.ssh/id_ed25519
+    ForwardAgent yes
+
 # Numbers Station linux desktops
 Host atlantic
     ForwardX11 yes

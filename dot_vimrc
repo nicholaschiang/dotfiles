@@ -83,11 +83,6 @@ Plug 'tpope/vim-fugitive'
 
 " Use Conquer of Completion for VSCode-like features
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
-"Plug 'pappasam/coc-jedi', { 'do': 'yarn install --frozen-lockfile && yarn build', 'branch': 'main' }
-" :CocInstall coc-tsserver
-" :CocInstall coc-highlight
-" :CocInstall coc-jedi
-" :CocInstall coc-flutter
 
 " LLMs (because 'good luck with your career if you don't use em' —CA).
 "Plug 'github/copilot.vim'

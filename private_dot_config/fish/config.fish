@@ -5,7 +5,6 @@ set -gx BAT_THEME "Solarized (dark)"
 set -gx EDITOR nvim
 set -gx BROWSER firefox
 set -gx COLORTERM 24bit
-set -gx GRAB_HOME ~/repos
 set -gx XDG_SCREENSHOTS_DIR "$HOME/Pictures/Screenshots"
 set -gx CHROME_EXECUTABLE chromium
 set -gx GRAB_HOME "/home/$USER/repos"

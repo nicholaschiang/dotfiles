@@ -11,7 +11,7 @@ bindings = [
 size = 12
 
 [font.normal]
-family = "Iosevka Emoji"
+family = "Berkeley Mono"
 
 [colors]
 # If `true`, bold text is drawn using the bright color variants.

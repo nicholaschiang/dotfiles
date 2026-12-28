@@ -9,16 +9,6 @@ Always comment with justification for magic numbers.
 Write comments to ASD-STE100 at about 80% strictness: short sentences, active voice, one idea per sentence, simple words over jargon, and no em dashes.
 Never add comments that are time-context dependent (e.g., referencing changes or code state that likely will not be there after we squash commits); comments should stand on their own.
 
-## Version Control
-
-- Always use `jj` (Jujutsu) instead of `git` for version control operations when available.
-  - Use `jj` commands for log, diff, status, commit, rebase, fetch, push, and clone (`jj git fetch`, `jj git push -b <bookmark>`, `jj git clone`).
-  - Never use raw `git push` in a `jj` repo: it bypasses `jj` bookmark tracking, so `jj git fetch` will not auto-prune merged local bookmarks after GitHub deletes the remote branch.
-  - Fall back to `git` only for operations that `jj` does not support (e.g., when `jj` is not installed).
-
-Importantly, use the [squash workflow](https://steveklabnik.github.io/jujutsu-tutorial/real-world-workflows/the-squash-workflow.html).
-That is, we should always be sitting on a new commit, and squashing into the one we are editing.
-
 ## Git Commit Style
 
 Follow the Conventional Commits format:

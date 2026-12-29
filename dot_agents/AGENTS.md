@@ -1,5 +1,10 @@
 # Global Preferences
 
+## Worktrees
+
+Place worktrees in ~/.local/wt.
+Avoid placing worktrees in ephemeral directories like /tmp.
+
 ## Commenting
 
 Never add organizational comments that are simply section headers.
